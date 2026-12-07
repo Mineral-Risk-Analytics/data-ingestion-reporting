@@ -71,7 +71,6 @@ from app.models.country import Country
 from app.models.documents import SourceDocument
 from app.models.source import Source
 from app.models.supply import HsCodeMaterialMapping, TradeFlow
-from app.models.supply_chain_context import SupplyChainContext
 
 log = structlog.get_logger(__name__)
 
@@ -836,8 +835,8 @@ def ingest_comtrade(
         reporters:   Override dict of ISO2→comtrade_code. Defaults to
                      REPORTER_COUNTRIES for exports or CONSUMER_COUNTRIES
                      for imports — pass explicitly to mix or restrict scope.
-        hs_prefixes: Override HS code prefixes. Defaults to reading from
-                     supply_chain_contexts WHERE slug='ev_battery'.
+        hs_prefixes: Override HS code prefixes. Defaults to deriving
+                     4-digit prefixes from hs_code_material_mappings.
         api_key:     Override API key. Defaults to settings.comtrade_api_key.
         flow_code:   ``"X"`` (exports, default) or ``"M"`` (imports).
                      Exports from REPORTER_COUNTRIES show supply-side
@@ -888,11 +887,10 @@ def ingest_comtrade(
     #   2. Derive from ``hs_code_material_mappings`` — the live seeded list.
     #      Adding a new material + HS mapping automatically expands Comtrade
     #      coverage without code or migration changes.
-    #   3. Fall back to ``supply_chain_contexts.relevant_hs_code_prefixes``
-    #      when the mappings table is empty (fresh DB, ``seed-hs-mappings``
-    #      not yet run).
-    # The previous version relied solely on (3), which had a 6-prefix static
-    # list locked into migration 001 — well behind the actual seeded coverage.
+    #   3. Otherwise fail loudly.  (Until 2026-12-07 there was a third
+    #      step: a static list from ``supply_chain_contexts``.  That table
+    #      was empty, so the step could only ever raise; it was removed
+    #      with the table in migration 068.)
     # Build the HS-material map once and reuse it for both prefix derivation
     # (below, when no override) AND row-level material resolution (during
     # the inner loop further down).  Without this cache the function would
@@ -918,27 +916,9 @@ def ingest_comtrade(
             resolved_prefixes = sorted(prefixes_set)
             prefix_source = "hs_code_material_mappings"
         else:
-            # Fallback: supply_chain_contexts row (legacy path).
-            ctx = session.scalar(
-                select(SupplyChainContext).where(SupplyChainContext.slug == "ev_battery")
-            )
-            if ctx is None or not ctx.relevant_hs_code_prefixes:
-                raise ValueError(
-                    "No HS code prefixes found. Run `bdi-ingest seed-hs-mappings` "
-                    "first (preferred), or ensure supply_chain_contexts has a row "
-                    "with slug='ev_battery' and relevant_hs_code_prefixes set, "
-                    "or pass hs_prefixes= explicitly."
-                )
-            resolved_prefixes = list(ctx.relevant_hs_code_prefixes)
-            prefix_source = "supply_chain_contexts"
-            log.warning(
-                "comtrade.prefix_fallback_to_static_context",
-                hint=(
-                    "hs_code_material_mappings is empty — using the static "
-                    "list from supply_chain_contexts.  Run `bdi-ingest "
-                    "seed-hs-mappings` to enable dynamic prefix derivation."
-                ),
-                static_prefix_count=len(resolved_prefixes),
+            raise ValueError(
+                "No HS code prefixes found. Run `bdi-ingest seed-hs-mappings` "
+                "first, or pass hs_prefixes= explicitly."
             )
 
     log.info(

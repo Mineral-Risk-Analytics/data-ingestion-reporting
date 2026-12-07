@@ -14,7 +14,7 @@ from app.models.documents import DocumentChunk, FilingBodySection, SourceDocumen
 from app.models.intelligence import InsightPost
 from app.models.facility import CompanyFacility, Facility, FacilityMaterialLink
 from app.models.ingestion import IngestionRun, RawApiPayload
-from app.models.platform import Tenant, UsageEvent, User
+from app.models.platform import User
 from app.models.regulatory import (
     CompanyRegulationExposure,
     Regulation,
@@ -29,26 +29,14 @@ from app.models.regulatory import (
     RiskEventMaterial,
     RiskEventRegulation,
 )
-from app.models.reporting import (
-    AnalystNote,
-    ReportInsight,
-    ReportRun,
-    ReportTemplate,
-    ReportTemplateFocusEntity,
-)
-from app.models.review import SeedReviewFinding, SeedReviewRun
+from app.models.reporting import AnalystNote
 from app.models.scoring import (
     HsCodeGeographyRiskScore,
     MaterialGeographyRiskScore,
     MaterialGlobalRiskScore,
 )
 from app.models.source import Source
-from app.models.supply_chain_context import (
-    CompanyActivityStage,
-    CompanyJvParent,
-    SupplyChainContext,
-    SupplyChainStage,
-)
+from app.models.supply_chain_context import SupplyChainStage
 from app.models.supply import (
     CommodityPrice,
     HsCodeMaterialMapping,
@@ -94,9 +82,7 @@ __all__ = [
     "IngestionRun",
     "RawApiPayload",
     # Platform
-    "Tenant",
     "User",
-    "UsageEvent",
     # Regulatory + events
     "CompanyRegulationExposure",
     "Regulation",
@@ -112,24 +98,14 @@ __all__ = [
     "RiskEventRegulation",
     # Reporting
     "AnalystNote",
-    "ReportInsight",
-    "ReportRun",
-    "ReportTemplate",
-    "ReportTemplateFocusEntity",
-    # Seed review
-    "SeedReviewRun",
-    "SeedReviewFinding",
     # Scoring
     "HsCodeGeographyRiskScore",
     "MaterialGeographyRiskScore",
     "MaterialGlobalRiskScore",
     # Source
     "Source",
-    # Domain config + canonical activity-stage taxonomy (migration 044)
-    "SupplyChainContext",
+    # Canonical activity-stage taxonomy (migration 044)
     "SupplyChainStage",
-    "CompanyActivityStage",
-    "CompanyJvParent",
     # Supply
     "CommodityPrice",
     "HsCodeMaterialMapping",

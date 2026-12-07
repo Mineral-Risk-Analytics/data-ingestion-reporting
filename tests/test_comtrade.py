@@ -335,8 +335,8 @@ def _make_ingest_session(
 ) -> MagicMock:
     """Build a mock session for ingest_comtrade tests.
 
-    All tests pass ``hs_prefixes`` explicitly so the SupplyChainContext call
-    never fires. Call order for one reporter × one prefix × one year:
+    All tests pass ``hs_prefixes`` explicitly so prefix derivation is
+    skipped. Call order for one reporter × one prefix × one year:
 
     1. Source lookup  (_get_or_create_comtrade_source)
     2. SourceDocument idempotency check  (outer loop)
